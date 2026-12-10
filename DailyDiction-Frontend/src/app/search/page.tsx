@@ -1,8 +1,18 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { NewsFeedCard } from "@/components/Cards";
 import { Search, AlertCircle } from "lucide-react";
 import { getArticles, getGameReviews } from "@/lib/api";
+
+export const metadata: Metadata = {
+  title: "Hasil Pencarian",
+  description: "Cari berita game, ulasan, dan artikel teknologi di Daily Diction.",
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 export const revalidate = 60;
 

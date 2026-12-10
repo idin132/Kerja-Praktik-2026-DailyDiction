@@ -17,6 +17,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/articles', [ArticleController::class, 'index']);
     Route::get('/articles/featured', [ArticleController::class, 'featured']);
     Route::get('/articles/trending', [ArticleController::class, 'trending']);
+    Route::get('/sitemap', [ArticleController::class, 'sitemap']);
     Route::get('/articles/preview/{slug}', [ArticleController::class, 'preview'])->middleware('auth:sanctum');
     Route::post('/articles/{slug}/view', [ArticleController::class, 'trackView']);
     

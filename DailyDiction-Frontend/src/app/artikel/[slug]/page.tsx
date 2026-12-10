@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { getArticleBySlug, getAdvertisements } from "@/lib/api";
+import { buildArticleMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -270,6 +272,27 @@ function getCategoriesArray(article: ArticleDetail): string[] {
 
   const validCats = rawCats.map((c) => safeStringify(c)).filter(Boolean);
   return validCats.length > 0 ? validCats : ["BERITA"];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug: rawSlug } = await params;
+  const slug = safeStringify(rawSlug);
+  const articleRes = await getArticleBySlug(slug).catch(() => null);
+  const article = ((articleRes as any)?.data || articleRes) as Record<
+    string,
+    unknown
+  > | null;
+
+  return buildArticleMetadata({
+    item: article,
+    pathPrefix: "/artikel",
+    fallbackSection: "Gaming",
+    notFoundTitle: "Artikel Tidak Ditemukan",
+  });
 }
 
 export default async function DetailArtikel({

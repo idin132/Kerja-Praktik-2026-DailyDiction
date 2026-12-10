@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import {
@@ -5,6 +6,7 @@ import {
   getGameReviewBySlug,
   getArticleBySlug,
 } from "@/lib/api";
+import { buildArticleMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
@@ -279,6 +281,35 @@ function parsePlatformsSafely(platform: any): string[] {
   }
 
   return [];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug: rawSlug } = await params;
+  const slug = safeStringify(rawSlug);
+  const reviewRes = await getGameReviewBySlug(slug).catch(() => null);
+  let review = ((reviewRes as any)?.data || reviewRes) as Record<
+    string,
+    unknown
+  > | null;
+
+  if (!review || !review.title) {
+    const articleRes = await getArticleBySlug(slug).catch(() => null);
+    review = ((articleRes as any)?.data || articleRes) as Record<
+      string,
+      unknown
+    > | null;
+  }
+
+  return buildArticleMetadata({
+    item: review,
+    pathPrefix: "/review",
+    fallbackSection: "Game Review",
+    notFoundTitle: "Review Tidak Ditemukan",
+  });
 }
 
 export default async function DetailReview({

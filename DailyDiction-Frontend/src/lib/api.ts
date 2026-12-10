@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 export interface ArticleItem {
   id: number;
   title: string;
@@ -123,7 +125,7 @@ export async function getArticles(): Promise<{ data: ArticleItem[] }> {
   }
 }
 
-export async function getArticleBySlug(
+export const getArticleBySlug = cache(async function getArticleBySlug(
   slug: string,
 ): Promise<ArticleItem | null> {
   try {
@@ -152,7 +154,7 @@ export async function getArticleBySlug(
     console.error("Gagal mengambil article detail:", error);
     return null;
   }
-}
+});
 
 export async function getGameReviews(): Promise<ArticleItem[]> {
   try {
@@ -192,7 +194,7 @@ export async function getGameReviews(): Promise<ArticleItem[]> {
   }
 }
 
-export async function getGameReviewBySlug(
+export const getGameReviewBySlug = cache(async function getGameReviewBySlug(
   slug: string,
 ): Promise<ArticleItem | null> {
   try {
@@ -243,7 +245,7 @@ export async function getGameReviewBySlug(
     console.error("Gagal mengambil review detail:", error);
     return null;
   }
-}
+});
 
 export async function getSponsors(): Promise<{ data: any[] }> {
   try {
@@ -290,5 +292,53 @@ export async function getTrendingArticles(): Promise<ArticleItem[]> {
   } catch (error) {
     console.error("Gagal mengambil trending articles:", error);
     return [];
+  }
+}
+
+export async function getPaginatedContent<T = ArticleItem>(
+  endpointWithQuery: string,
+  itemsPerPage: number = 8,
+): Promise<{ items: T[]; totalPages: number; ok: boolean }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/${endpointWithQuery}`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+
+    if (!res.ok) return { items: [], totalPages: 1, ok: false };
+    const json = await res.json();
+    const items: T[] = Array.isArray(json?.data)
+      ? json.data
+      : Array.isArray(json)
+        ? json
+        : [];
+    const totalPages =
+      json?.last_page || Math.ceil((json?.total || 0) / itemsPerPage) || 1;
+
+    return { items, totalPages, ok: true };
+  } catch {
+    return { items: [], totalPages: 1, ok: false };
+  }
+}
+
+export async function getReelsList<T = any>(): Promise<{
+  items: T[];
+  ok: boolean;
+}> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/reels`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!res.ok) return { items: [], ok: false };
+    const json = await res.json();
+    const items: T[] = Array.isArray(json?.data)
+      ? json.data
+      : Array.isArray(json)
+        ? json
+        : [];
+    return { items, ok: true };
+  } catch {
+    return { items: [], ok: false };
   }
 }

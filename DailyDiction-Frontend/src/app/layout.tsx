@@ -13,29 +13,53 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DEFAULT_DESCRIPTION =
+  "Pusat informasi berita game, rilisan konsol, hardware PC, ulasan game, dan tren pop-culture terbaru.";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://dailydiction.id"),
   title: {
     default: "Daily Diction - Portal Berita & Ulasan Game",
     template: "%s | Daily Diction",
   },
-  description:
-    "Pusat informasi berita game, rilisan konsol, hardware PC, ulasan game, dan tren pop-culture terbaru.",
+  description: DEFAULT_DESCRIPTION,
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
   },
-  alternates: {
-    canonical: "/",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
   openGraph: {
     type: "website",
     locale: "id_ID",
     url: "https://dailydiction.id",
     siteName: "Daily Diction",
     title: "Daily Diction - Portal Berita & Ulasan Game",
-    description:
-      "Pusat informasi berita game, rilisan konsol, hardware PC, ulasan game, dan tren pop-culture terbaru.",
+    description: DEFAULT_DESCRIPTION,
+    images: [
+      {
+        url: "/image/logo-dd.png",
+        alt: "Daily Diction - Portal Berita & Ulasan Game",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Daily Diction - Portal Berita & Ulasan Game",
+    description: DEFAULT_DESCRIPTION,
+    images: ["/image/logo-dd.png"],
   },
 };
 

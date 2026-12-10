@@ -2,12 +2,14 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { buildCategoryMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'About Us | DailyDiction - Gaming Culture Daily',
+export const metadata: Metadata = buildCategoryMetadata({
+  title: 'About Us',
   description:
     'Mengenal latar belakang, motivasi, pendiri, portofolio karya, dan ekosistem media digital DailyDiction yang mengulas budaya, kreativitas, dan komunitas di balik video game.',
-};
+  path: '/about',
+});
 
 const teamMembers = [
   {
@@ -25,7 +27,7 @@ const teamMembers = [
       'https://www.instagram.com/rizki_abdallah?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==',
   },
   {
-    name: 'Lendy Purtanto',
+    name: 'Lendy Putranto',
     role: 'Creative Manager',
     image: '/image/team/lendy.png',
     instagram:

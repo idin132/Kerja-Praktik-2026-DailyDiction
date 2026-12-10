@@ -340,6 +340,31 @@ class ArticleController extends Controller
         }
     }
 
+    public function sitemap()
+    {
+        try {
+            $items = $this->publishedQuery()
+                ->whereNotNull('slug')
+                ->where('slug', '!=', '')
+                ->orderByDesc('updated_at')
+                ->get(['slug', 'type', 'published_at', 'updated_at', 'created_at'])
+                ->map(fn ($item) => [
+                    'slug' => $item->slug,
+                    'type' => $item->type,
+                    'published_at' => $item->published_at,
+                    'updated_at' => $item->updated_at,
+                    'created_at' => $item->created_at,
+                ]);
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $items,
+            ]);
+        } catch (Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
     public function reviews(Request $request)
     {
         try {

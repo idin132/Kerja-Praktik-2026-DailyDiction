@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import YoutubeHero from "@/components/YoutubeHero";
@@ -17,6 +18,27 @@ import { getYouTubeVideos } from "@/lib/youtube";
 import { Flame, Star, ArrowRight } from "lucide-react";
 import TrendingSection from "@/components/TrendingSection";
 import StickySidebar from "@/components/StickySidebar";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Daily Diction - Portal Berita & Ulasan Game",
+  },
+  description:
+    "Pusat informasi berita game, rilisan konsol, hardware PC, ulasan game, dan tren pop-culture terbaru.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: "https://dailydiction.id",
+    siteName: "Daily Diction",
+    title: "Daily Diction - Portal Berita & Ulasan Game",
+    description:
+      "Pusat informasi berita game, rilisan konsol, hardware PC, ulasan game, dan tren pop-culture terbaru.",
+    images: ["/image/logo-dd.png"],
+  },
+};
 
 // OPTIMASI LCP: ISR (Cache 60 Detik)
 export const revalidate = 60;
