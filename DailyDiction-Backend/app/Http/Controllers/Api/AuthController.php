@@ -75,7 +75,13 @@ class AuthController extends Controller
         ]);
     }
 
-    // 3. GET CURRENT USER PROFILE
+    // 3. GET CURRENT USER (endpoint /user untuk Sanctum SPA)
+    public function user(Request $request)
+    {
+        return $request->user();
+    }
+
+    // 4. GET CURRENT USER PROFILE
     public function me(Request $request)
     {
         return response()->json([

@@ -7,6 +7,7 @@ use App\Models\Article;
 use App\Models\Comment;
 use App\Models\Reel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Throwable;
 
 class ArticleController extends Controller
@@ -338,6 +339,25 @@ class ArticleController extends Controller
         } catch (Throwable $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
+    }
+
+    public function categories()
+    {
+        $platforms = Article::where('type', 'review')
+            ->whereNotNull('platform')
+            ->pluck('platform')
+            ->flatMap(function ($p) {
+                $decoded = is_string($p) ? json_decode($p, true) : $p;
+                return is_array($decoded) ? $decoded : [$p];
+            })
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        return response()->json([
+            'data' => $platforms->map(fn ($p) => ['id' => $p, 'name' => $p, 'slug' => Str::slug($p)]),
+        ]);
     }
 
     public function sitemap()

@@ -1,16 +1,14 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\AdvertisementController;
 use App\Http\Controllers\Api\ArticleController;
-use App\Models\Sponsor;
-use App\Models\Advertisement;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\MediaController;
+use App\Http\Controllers\Api\SponsorController;
 use App\Http\Controllers\YoutubeController;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::get('/user', [AuthController::class, 'user'])->middleware('auth:sanctum');
 
 // SEMUA ROUTE DI BAWAH INI PUNYA PREFIX /v1/
 Route::prefix('v1')->group(function () {
@@ -30,23 +28,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/reviews/{slug}', [ArticleController::class, 'showReview']);
     Route::get('/review/{slug}', [ArticleController::class, 'showReview']);
 
-    Route::get('/categories', function () {
-        $platforms = \App\Models\Article::where('type', 'review')
-            ->whereNotNull('platform')
-            ->pluck('platform')
-            ->flatMap(function ($p) {
-                $decoded = is_string($p) ? json_decode($p, true) : $p;
-                return is_array($decoded) ? $decoded : [$p];
-            })
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values();
-
-        return response()->json([
-            'data' => $platforms->map(fn($p) => ['id' => $p, 'name' => $p, 'slug' => \Illuminate\Support\Str::slug($p)])
-        ]);
-    });
+    Route::get('/categories', [ArticleController::class, 'categories']);
     
     Route::get('/reels', [ArticleController::class, 'reels']);
 
@@ -55,22 +37,7 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/technologies', [ArticleController::class, 'technologies']);
 
-    Route::get('/proxy-image', function (\Illuminate\Http\Request $request) {
-        $url = $request->query('url');
-
-        // Validasi hanya URL Drive
-        if (!str_contains($url, 'drive.google.com') && !str_contains($url, 'googleusercontent.com')) {
-            abort(403);
-        }
-
-        $response = \Illuminate\Support\Facades\Http::withHeaders([
-            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        ])->get($url);
-
-        return response($response->body(), 200)
-            ->header('Content-Type', $response->header('Content-Type') ?? 'image/jpeg')
-            ->header('Cache-Control', 'public, max-age=86400');
-    });
+    Route::get('/proxy-image', [MediaController::class, 'proxyImage']);
 
     // Like & Get Comments
     Route::post('/articles/{id}/toggle-like', [ArticleController::class, 'toggleLike']);
@@ -95,16 +62,8 @@ Route::prefix('v1')->group(function () {
     });
 
     // Sponsor
-    Route::get('/sponsors', function () {
-        return response()->json([
-            'data' => Sponsor::latest()->get()
-        ]);
-    });
+    Route::get('/sponsors', [SponsorController::class, 'index']);
 
     // Iklan
-    Route::get('/advertisements', function () {
-        return response()->json([
-            'data' => Advertisement::latest()->get()
-        ]);
-    });
+    Route::get('/advertisements', [AdvertisementController::class, 'index']);
 });
