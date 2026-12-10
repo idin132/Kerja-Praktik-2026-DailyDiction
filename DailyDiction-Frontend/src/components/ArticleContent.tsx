@@ -94,6 +94,15 @@ export default function ArticleContent({ content }: { content: string }) {
           border: 0 !important;
           display: block !important;
         }
+
+        /* Iframe di dalam wrapper embed (aspect-video + overflow-hidden) harus
+           mengisi container persis, tanpa min-height/margin yang memotong video. */
+        .rich-text-content .aspect-video iframe {
+          height: 100% !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          aspect-ratio: auto !important;
+        }
       `}</style>
     </div>
   );
