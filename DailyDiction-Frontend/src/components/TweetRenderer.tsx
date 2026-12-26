@@ -1,7 +1,8 @@
 "use client";
 
-import React, { Component, ReactNode, useEffect, useState } from "react";
-import { Tweet } from "react-tweet";
+import React, { Component, ReactNode, useEffect, useRef, useState } from "react";
+import { EmbeddedTweet } from "react-tweet";
+import type { Tweet as TweetData } from "react-tweet/api";
 
 class SafeTweetBoundary extends Component<
   { children: ReactNode },
@@ -30,6 +31,115 @@ class SafeTweetBoundary extends Component<
     }
     return this.props.children;
   }
+}
+
+type TwitterWidgets = {
+  widgets?: { load: (element?: HTMLElement) => Promise<unknown> };
+};
+
+let widgetsScriptPromise: Promise<void> | null = null;
+
+function loadTwitterWidgets(): Promise<void> {
+  if (!widgetsScriptPromise) {
+    widgetsScriptPromise = new Promise<void>((resolve) => {
+      const win = window as Window & { twttr?: TwitterWidgets };
+      if (win.twttr?.widgets?.load) {
+        resolve();
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://platform.x.com/widgets.js";
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => resolve();
+      document.head.appendChild(script);
+    });
+  }
+  return widgetsScriptPromise;
+}
+
+type TweetEmbedState =
+  | { status: "loading" }
+  | { status: "ready"; data: TweetData | null; oembedHtml: string | null }
+  | { status: "error" };
+
+function TweetEmbed({ tweetId }: { tweetId: string }) {
+  const [state, setState] = useState<TweetEmbedState>({ status: "loading" });
+  const oembedRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/tweet-embed/${tweetId}`);
+        const json = (await res.json().catch(() => null)) as {
+          data?: TweetData | null;
+          oembedHtml?: string | null;
+        } | null;
+        if (cancelled) return;
+        if (!json) {
+          setState({ status: "error" });
+          return;
+        }
+        setState({
+          status: "ready",
+          data: json.data ?? null,
+          oembedHtml: json.oembedHtml ?? null,
+        });
+      } catch {
+        if (!cancelled) setState({ status: "error" });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [tweetId]);
+
+  const oembedHtml = state.status === "ready" ? state.oembedHtml : null;
+
+  useEffect(() => {
+    if (!oembedHtml) return;
+    let cancelled = false;
+    loadTwitterWidgets().then(() => {
+      if (cancelled) return;
+      const win = window as Window & { twttr?: TwitterWidgets };
+      win.twttr?.widgets?.load(oembedRef.current ?? undefined)?.catch(() => {});
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [oembedHtml]);
+
+  if (state.status === "loading") {
+    return (
+      <div className="w-full h-40 rounded-xl border border-dark-border bg-dark-card/50 animate-pulse" />
+    );
+  }
+
+  if (state.status === "ready" && state.data) {
+    return <EmbeddedTweet tweet={state.data} />;
+  }
+
+  if (state.status === "ready" && state.oembedHtml) {
+    return (
+      <div
+        ref={oembedRef}
+        className="w-full flex justify-center [&_blockquote]:mx-auto"
+        dangerouslySetInnerHTML={{ __html: state.oembedHtml }}
+      />
+    );
+  }
+
+  return (
+    <a
+      href={`https://x.com/i/status/${tweetId}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block p-4 my-2 rounded-lg border border-dark-border bg-dark-card/50 text-center text-xs font-mono text-text-muted hover:text-text-primary transition-colors"
+    >
+      Tweet tidak dapat disematkan. Lihat di X ↗
+    </a>
+  );
 }
 
 function sanitizeContent(html: string): string {
@@ -143,22 +253,7 @@ export default function TweetRenderer({ htmlContent }: { htmlContent: string }) 
             <div key={`tweet-${index}`} className="flex justify-center w-full my-6 py-0 not-prose">
               <div className="w-full max-w-lg">
                 <SafeTweetBoundary>
-                  <Tweet
-                    id={item.tweetId}
-                    apiUrl={`/tweet-embed/${item.tweetId}`}
-                    components={{
-                      TweetNotFound: () => (
-                        <a
-                          href={`https://x.com/i/status/${item.tweetId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="block p-4 my-2 rounded-lg border border-dark-border bg-dark-card/50 text-center text-xs font-mono text-text-muted hover:text-text-primary transition-colors"
-                        >
-                          Tweet tidak dapat disematkan. Lihat di X ↗
-                        </a>
-                      ),
-                    }}
-                  />
+                  <TweetEmbed tweetId={item.tweetId} />
                 </SafeTweetBoundary>
               </div>
             </div>
