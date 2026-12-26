@@ -37,7 +37,7 @@ function sanitizeContent(html: string): string {
 
   let clean = html
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
-    .replace(/class="w-full h-full border-0 rounded-xl"[^>]*>/gi, "")
+    .replace(/\s*class="w-full h-full border-0 rounded-xl"/gi, "")
     .replace(/%3Cdiv%3E/gi, "")
     .replace(/%3Cdiv/gi, "")
     .replace(/div%3E%3Cdiv/gi, "");
