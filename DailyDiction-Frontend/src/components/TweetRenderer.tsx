@@ -143,7 +143,22 @@ export default function TweetRenderer({ htmlContent }: { htmlContent: string }) 
             <div key={`tweet-${index}`} className="flex justify-center w-full my-6 py-0 not-prose">
               <div className="w-full max-w-lg">
                 <SafeTweetBoundary>
-                  <Tweet id={item.tweetId} />
+                  <Tweet
+                    id={item.tweetId}
+                    apiUrl={`/api/tweet/${item.tweetId}`}
+                    components={{
+                      TweetNotFound: () => (
+                        <a
+                          href={`https://x.com/i/status/${item.tweetId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block p-4 my-2 rounded-lg border border-dark-border bg-dark-card/50 text-center text-xs font-mono text-text-muted hover:text-text-primary transition-colors"
+                        >
+                          Tweet tidak dapat disematkan. Lihat di X ↗
+                        </a>
+                      ),
+                    }}
+                  />
                 </SafeTweetBoundary>
               </div>
             </div>
