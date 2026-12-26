@@ -124,7 +124,7 @@ function TweetEmbed({ tweetId }: { tweetId: string }) {
     return (
       <div
         ref={oembedRef}
-        className="w-full flex justify-center [&_blockquote]:mx-auto"
+        className="tweet-oembed w-full flex justify-center [&_blockquote]:mx-auto"
         dangerouslySetInnerHTML={{ __html: state.oembedHtml }}
       />
     );
