@@ -145,7 +145,7 @@ export default function TweetRenderer({ htmlContent }: { htmlContent: string }) 
                 <SafeTweetBoundary>
                   <Tweet
                     id={item.tweetId}
-                    apiUrl={`/api/tweet/${item.tweetId}`}
+                    apiUrl={`/tweet-embed/${item.tweetId}`}
                     components={{
                       TweetNotFound: () => (
                         <a

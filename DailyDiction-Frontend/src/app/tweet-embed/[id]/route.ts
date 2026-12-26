@@ -4,6 +4,8 @@ import { getTweet } from "react-tweet/api";
 
 // Cache hasil Syndication API per tweet selama 24 jam agar setiap tweet
 // hanya diambil sekali dari server Twitter, bukan setiap ada pengunjung.
+// Path ini sengaja di luar /api/* karena di domain produksi /api/*
+// diarahkan LiteSpeed ke backend Laravel (/api/v1), bukan ke Next.js.
 const getCachedTweet = unstable_cache(
   async (id: string) => getTweet(id),
   ["tweet"],
