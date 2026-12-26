@@ -84,10 +84,6 @@ export default function ArticleContent({ content }: { content: string }) {
           font-style: italic !important;
         }
 
-        /* Rule iframe umum ini khusus untuk embed video (YouTube).
-           Iframe widget Tweet dikecualikan: tingginya diatur sendiri oleh
-           widgets.js mengikuti konten, jangan dipaksa 16/9 atau min-height
-           di sini karena tweet yang panjang akan terpotong. */
         .rich-text-content
           iframe:not(.twitter-tweet-rendered):not(
             [src*="platform.x.com/embed"]
@@ -95,7 +91,6 @@ export default function ArticleContent({ content }: { content: string }) {
           width: 100% !important;
           aspect-ratio: 16 / 9 !important;
           height: auto !important;
-          min-height: 360px !important;
           border-radius: 0.75rem !important;
           margin: 2rem 0 !important;
           border: 0 !important;
@@ -108,9 +103,20 @@ export default function ArticleContent({ content }: { content: string }) {
           max-width: 100% !important;
         }
 
-        /* Iframe di dalam wrapper embed (aspect-video + overflow-hidden) harus
-           mengisi container persis, tanpa min-height/margin yang memotong video. */
-        .rich-text-content .aspect-video iframe {
+        @media (min-width: 640px) {
+          .rich-text-content
+            iframe:not(.twitter-tweet-rendered):not(
+              [src*="platform.x.com/embed"]
+            ):not([src*="platform.twitter.com/embed"]) {
+            min-height: 360px !important;
+          }
+        }
+
+        .rich-text-content
+          .aspect-video
+          iframe:not(.twitter-tweet-rendered):not(
+            [src*="platform.x.com/embed"]
+          ):not([src*="platform.twitter.com/embed"]) {
           height: 100% !important;
           min-height: 0 !important;
           margin: 0 !important;
